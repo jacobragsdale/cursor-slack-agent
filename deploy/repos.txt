@@ -1,0 +1,2 @@
+# name  url  [branch]
+# example-service  https://github.com/your-org/example-service.git  main

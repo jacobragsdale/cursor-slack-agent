@@ -1,0 +1,50 @@
+# One replica only: Socket Mode, schedules, and the state root assume a single
+# process per agent.
+services:
+  agent:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    # Cursor's shell sandbox is off (bot/agent.ts), so Docker's default
+    # seccomp/AppArmor profiles stay on and the container is the boundary.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    volumes:
+      - agent-state:/var/lib/agent-sdk   # sessions, kv, files, workspaces
+      - repos:/repos:ro                  # kept fresh by repo-sync
+      - ./mounts/docs:/data/docs:ro      # add more file mounts under /data
+    ports:
+      - "127.0.0.1:3000:3000"            # playground / HTTP API, local only
+    networks: [internal, egress]
+    depends_on: [repo-sync]
+
+  # Clones and pulls the repos listed in deploy/repos.txt. It holds the git
+  # credential; the agent container never sees it.
+  repo-sync:
+    image: alpine/git:2.47.2
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/sync/repo-sync.sh"]
+    environment:
+      SYNC_INTERVAL_SECONDS: "300"
+    env_file: .env.repo-sync
+    volumes:
+      - repos:/repos
+      - ./deploy:/sync:ro
+    networks: [egress]
+
+  # Placeholder for the internal-data MCP server (see README). It holds the
+  # database/API credentials and exposes read-only tools at :8000/mcp.
+  # internal-data:
+  #   image: your-registry/internal-data-mcp:latest
+  #   env_file: .env.internal-data
+  #   networks: [internal, egress]
+
+volumes:
+  agent-state:
+  repos:
+
+networks:
+  internal:
+    internal: true
+  egress: {}

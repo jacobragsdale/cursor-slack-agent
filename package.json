@@ -1,0 +1,23 @@
+{
+  "name": "slack-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "validate": "agent-sdk validate --dir .",
+    "info": "agent-sdk info --dir .",
+    "dev": "agent-sdk serve --dir . --dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "0.7.3",
+    "exceljs": "^4.4.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.9.0"
+  }
+}
